@@ -492,3 +492,25 @@ EventoraSnapshot.compare('desktop-1440');  // after the change: lists every diff
 `DESIGN_REFERENCE.txt.txt` is the visual reference (Vertex Shops). EvAtlas keeps its layout coordinates, button and badge pixel contracts, 3D ring and motion. It replaces the reference's e-commerce content with event content.
 
 Photography: Unsplash (images.unsplash.com).
+
+## Deploy to Vercel
+
+Import the repository with the **Other** framework preset and the repository
+root as the Root Directory. The build copies HTML, CSS and JavaScript to
+`public/`, and Vercel routes `/api/*` to the Python function.
+
+1. Connect a Postgres database to the Vercel project. Set `DATABASE_URL` to a
+   Postgres connection string and `ADMIN_EMAIL` to the admin email in Preview.
+   Use a separate database before configuring the same variables in Production.
+2. In a trusted terminal, install `requirements.txt`, make the same
+   `DATABASE_URL` available as an environment variable, and run
+   `python tools/init_vercel.py --email YOUR_ADMIN_EMAIL`. The script prompts
+   for a password and creates a fresh admin account. It leaves existing accounts
+   intact. Local `.data/` records are separate.
+3. Redeploy Preview. Sign in and reload the page to confirm the session
+   persists. Run the same setup against the production database before promoting.
+   Set `RESEND_API_KEY` and `EMAIL_FROM` if you use password recovery.
+
+The Vercel adapter serializes changes to the existing JSON data model in a
+Postgres transaction. This is intended for a small deployment. The local
+development server can still run with just the Python standard library.

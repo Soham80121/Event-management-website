@@ -98,6 +98,54 @@ ROUTES = {
 LARGE_ROUTES = {"/api/account/update", "/api/auth/migrate", "/api/me/events/carry-over"}
 
 
+def body_limit(path):
+    if path == "/api/admin/import":
+        return IMPORT_BODY
+    return LARGE_BODY if path in LARGE_ROUTES else SMALL_BODY
+
+
+def dispatch(path, body, client, service, data):
+    s, d = service, data
+    token = str(body.get("token") or "")
+    return {
+        "/api/auth/signup": lambda: s.signup(client, body),
+        "/api/auth/login": lambda: s.login(client, body),
+        "/api/auth/me": lambda: s.me(token),
+        "/api/auth/logout": lambda: s.logout(token),
+        "/api/auth/migrate": lambda: s.migrate(client, body),
+        "/api/account/update": lambda: s.update_profile(token, body),
+        "/api/admin/users": lambda: s.admin_users(token),
+        "/api/admin/set-role": lambda: s.admin_set_role(token, body),
+        "/api/admin/set-status": lambda: s.admin_set_status(token, body),
+        "/api/auth/forgot": lambda: s.forgot(client, body),
+        "/api/auth/verify-otp": lambda: s.verify_otp(client, body),
+        "/api/auth/reset-password": lambda: s.reset_password(client, body),
+        "/api/events/public": lambda: d.public_events(),
+        "/api/me/applications": lambda: d.my_applications(token),
+        "/api/me/events": lambda: d.my_events(token),
+        "/api/me/registrations": lambda: d.my_registrations(token),
+        "/api/host/registrations": lambda: d.host_registrations(token, body),
+        "/api/admin/applications": lambda: d.admin_applications(token),
+        "/api/admin/events": lambda: d.admin_events(token),
+        "/api/admin/registrations": lambda: d.admin_registrations(token),
+        "/api/admin/audit": lambda: d.admin_audit(token, body),
+        "/api/admin/import": lambda: d.admin_import(token, body),
+        "/api/me/applications/apply": lambda: d.apply_host(token, body),
+        "/api/me/applications/carry-over": lambda: d.carry_over_application(token, body),
+        "/api/admin/applications/decide": lambda: d.decide_application(token, body),
+        "/api/me/events/submit": lambda: d.submit_event(token, body),
+        "/api/me/events/update": lambda: d.host_update_event(token, body),
+        "/api/me/events/delete": lambda: d.host_delete_event(token, body),
+        "/api/me/events/carry-over": lambda: d.carry_over_event(token, body),
+        "/api/me/registrations/create": lambda: d.create_registration(token, body),
+        "/api/me/registrations/cancel": lambda: d.cancel_registration(token, body),
+        "/api/me/registrations/carry-over": lambda: d.carry_over_registration(token, body),
+        "/api/admin/events/status": lambda: d.admin_set_event_status(token, body),
+        "/api/admin/events/update": lambda: d.admin_update_event(token, body),
+        "/api/admin/events/delete": lambda: d.admin_delete_event(token, body),
+    }[path]()
+
+
 class DevHandler(http.server.SimpleHTTPRequestHandler):
     service = None   # accounts.Accounts, set in main()
     data = None      # eventdata.EventData, set in main()
@@ -182,49 +230,12 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
         if not ctype.lower().split(";")[0].strip() == "application/json":
             self._json(415, {"ok": False, "error": "Unsupported Media Type: application/json required"})
             return
-        body = self._body(IMPORT_BODY if path == "/api/admin/import" else LARGE_BODY if path in LARGE_ROUTES else SMALL_BODY)
+        body = self._body(body_limit(path))
         if body is None:
             self._json(400, {"ok": False, "error": "Bad request"})
             return
-        s, d, client, token = self.service, self.data, self.client_address[0], str(body.get("token") or "")
         try:
-            status, payload = {
-                "/api/auth/signup": lambda: s.signup(client, body),
-                "/api/auth/login": lambda: s.login(client, body),
-                "/api/auth/me": lambda: s.me(token),
-                "/api/auth/logout": lambda: s.logout(token),
-                "/api/auth/migrate": lambda: s.migrate(client, body),
-                "/api/account/update": lambda: s.update_profile(token, body),
-                "/api/admin/users": lambda: s.admin_users(token),
-                "/api/admin/set-role": lambda: s.admin_set_role(token, body),
-                "/api/admin/set-status": lambda: s.admin_set_status(token, body),
-                "/api/auth/forgot": lambda: s.forgot(client, body),
-                "/api/auth/verify-otp": lambda: s.verify_otp(client, body),
-                "/api/auth/reset-password": lambda: s.reset_password(client, body),
-                "/api/events/public": lambda: d.public_events(),
-                "/api/me/applications": lambda: d.my_applications(token),
-                "/api/me/events": lambda: d.my_events(token),
-                "/api/me/registrations": lambda: d.my_registrations(token),
-                "/api/host/registrations": lambda: d.host_registrations(token, body),
-                "/api/admin/applications": lambda: d.admin_applications(token),
-                "/api/admin/events": lambda: d.admin_events(token),
-                "/api/admin/registrations": lambda: d.admin_registrations(token),
-                "/api/admin/audit": lambda: d.admin_audit(token, body),
-                "/api/admin/import": lambda: d.admin_import(token, body),
-                "/api/me/applications/apply": lambda: d.apply_host(token, body),
-                "/api/me/applications/carry-over": lambda: d.carry_over_application(token, body),
-                "/api/admin/applications/decide": lambda: d.decide_application(token, body),
-                "/api/me/events/submit": lambda: d.submit_event(token, body),
-                "/api/me/events/update": lambda: d.host_update_event(token, body),
-                "/api/me/events/delete": lambda: d.host_delete_event(token, body),
-                "/api/me/events/carry-over": lambda: d.carry_over_event(token, body),
-                "/api/me/registrations/create": lambda: d.create_registration(token, body),
-                "/api/me/registrations/cancel": lambda: d.cancel_registration(token, body),
-                "/api/me/registrations/carry-over": lambda: d.carry_over_registration(token, body),
-                "/api/admin/events/status": lambda: d.admin_set_event_status(token, body),
-                "/api/admin/events/update": lambda: d.admin_update_event(token, body),
-                "/api/admin/events/delete": lambda: d.admin_delete_event(token, body),
-            }[path]()
+            status, payload = dispatch(path, body, self.client_address[0], self.service, self.data)
         except Exception as err:  # noqa: BLE001 - never leak internals to the browser
             self.log_error("API error on %s: %r", path, err)
             status, payload = 500, {"ok": False, "error": "server-error"}
