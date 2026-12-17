@@ -1,4 +1,5 @@
 """Run the existing file-backed services against a transactional Postgres snapshot."""
+import logging
 import os
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,9 +14,20 @@ DATA_FILES = (
 )
 
 
+def connect():
+    # Both names are supplied by the Neon Marketplace integration.
+    database_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if not database_url:
+        logging.getLogger(__name__).error(
+            "EvAtlas database configuration missing: DATABASE_URL and POSTGRES_URL are absent"
+        )
+        raise RuntimeError("EvAtlas database connection is not configured")
+    return psycopg.connect(database_url, connect_timeout=5)
+
+
 @contextmanager
 def snapshot():
-    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5) as db:
+    with connect() as db:
         db.execute("SET LOCAL lock_timeout = '5s'")
         row = db.execute(
             "SELECT payload FROM evatlas_state WHERE id = 1 FOR UPDATE"
@@ -37,7 +49,7 @@ def snapshot():
 
 
 def initialize():
-    with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5) as db:
+    with connect() as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS evatlas_state (
                 id integer PRIMARY KEY CHECK (id = 1),
