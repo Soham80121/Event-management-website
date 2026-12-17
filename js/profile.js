@@ -297,7 +297,15 @@
       if (!$('profileForm') || !Eventora.auth) return;
       auth = Eventora.auth; F = Eventora.forms; V = Eventora.validate;
       var cached = auth.current();
-      if (cached) renderHeader(cached);
+      var main = $('main');
+      if (cached) {
+        renderHeader(cached);
+        if (isAdmin(cached)) {
+          fillProfileForm(cached);
+          main.inert = true;
+          main.removeAttribute('data-profile-pending');
+        }
+      }
       auth.ready().then(function (u) {
         if (!u) { location.replace('login.html?next=profile.html'); return; }
         // Support the old link to the admin's event form.
@@ -307,7 +315,8 @@
         bindHostForm();
         $('pfSignOut').addEventListener('click', function () { auth.signOut(); location.href = 'index.html'; });
         renderAll();
-        $('main').removeAttribute('data-profile-pending');
+        main.inert = false;
+        main.removeAttribute('data-profile-pending');
         if (isAdmin(u)) Eventora.registrations.sync().then(renderAll);
         else Eventora.hosting.sync().then(renderAll);
         auth.onChange(function (x) { if (x) renderAll(); });

@@ -93,7 +93,7 @@
   /* =========================================================================
      A. OVERVIEW
      ========================================================================= */
-  function renderOverview() {
+  function renderOverview(pending) {
     var users = auth.admin.listUsers();
     var apps = hosting.admin.applications();
     var events = hosting.admin.allEvents();
@@ -115,7 +115,7 @@
       var b = el('button', 'stat stat--link');
       b.type = 'button';
       b.appendChild(el('span', 'stat__label', s[0]));
-      b.appendChild(el('span', 'stat__value', String(s[1])));
+      b.appendChild(el('span', 'stat__value', pending ? '—' : String(s[1])));
       if ((s[0].indexOf('Pending') === 0) && s[1] > 0) b.classList.add('stat--attention');
       b.addEventListener('click', function () {
         if (s[2] === 'apps' && s[3]) appFilter = s[3];
@@ -125,6 +125,8 @@
       });
       box.appendChild(b);
     });
+
+    if (pending) return;
 
     var la = $('ovApps');
     la.textContent = '';
@@ -724,7 +726,15 @@
         bindForm();
         var h = location.hash.replace('#', '');
         select(TABS.indexOf(h) !== -1 ? h : 'overview');
-        window.addEventListener('storage', function () { if (auth.can('manageUsers')) renderAll(); });
+        var dashboard = $('dashBody');
+        dashboard.inert = true;
+        dashboard.hidden = false;
+        dashboard.setAttribute('aria-busy', 'true');
+        dashboard.querySelectorAll('[data-count]').forEach(function (count) { count.textContent = '—'; });
+        renderOverview(true);
+        window.addEventListener('storage', function () {
+          if (!dashboard.inert && auth.can('manageUsers')) renderAll();
+        });
         // host applications come from the server: load now, and again whenever
         // the admin comes back to this tab (another browser may have applied)
         var syncing = false;
@@ -736,8 +746,8 @@
         function reveal() {
           if (!auth.can('manageUsers')) { deny(auth.current()); return; }
           renderAll();
-          $('dashBody').hidden = false;
-          $('main').hidden = false;
+          dashboard.inert = false;
+          dashboard.removeAttribute('aria-busy');
         }
         syncing = true;
         Promise.allSettled([hosting.sync(), auth.admin.loadUsers()]).then(function () {

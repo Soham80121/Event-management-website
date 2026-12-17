@@ -14,6 +14,7 @@ html {
 html {
   background: var(--c-bg);
   scroll-padding-top: var(--nav-offset, 96px);
+  scrollbar-gutter: stable;
   scrollbar-color: rgba(142, 244, 255, .22) var(--c-bg);   /* themed, full-width for usability */
 }
 body {

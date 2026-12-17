@@ -227,14 +227,18 @@
         $('hdWho').textContent = u.name;
         $('hdGreeting').hidden = false;
         bindForm();
+        var dashboard = $('dashBody');
+        dashboard.inert = true;
+        dashboard.hidden = false;
+        dashboard.setAttribute('aria-busy', 'true');
+        if (location.hash === '#create') $('create').scrollIntoView({ block: 'start' });
         function reveal() {
           if (!auth.can('manageOwnEvents')) { deny(auth.current()); return; }
           render();
-          $('dashBody').hidden = false;
-          $('main').hidden = false;
-          if (location.hash === '#create') $('create').scrollIntoView({ block: 'start' });
+          dashboard.inert = false;
+          dashboard.removeAttribute('aria-busy');
         }
-        hosting.sync().then(reveal, reveal);
+        hosting.syncOwnEvents().then(reveal, reveal);
         $('regsDialog').querySelector('[data-close]').addEventListener('click', function () { $('regsDialog').close(); });
         auth.onChange(function (x) { if (!x || !auth.can('manageOwnEvents') || (x.role === 'admin') !== isAdmin) location.reload(); });
       });
