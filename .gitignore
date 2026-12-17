@@ -17,3 +17,6 @@ __pycache__/
 # Local backup directories
 backups/
 
+
+# Vercel static build output
+/public/

@@ -93,7 +93,7 @@
   /* =========================================================================
      A. OVERVIEW
      ========================================================================= */
-  function renderOverview() {
+  function renderOverview(pending) {
     var users = auth.admin.listUsers();
     var apps = hosting.admin.applications();
     var events = hosting.admin.allEvents();
@@ -115,7 +115,7 @@
       var b = el('button', 'stat stat--link');
       b.type = 'button';
       b.appendChild(el('span', 'stat__label', s[0]));
-      b.appendChild(el('span', 'stat__value', String(s[1])));
+      b.appendChild(el('span', 'stat__value', pending ? '—' : String(s[1])));
       if ((s[0].indexOf('Pending') === 0) && s[1] > 0) b.classList.add('stat--attention');
       b.addEventListener('click', function () {
         if (s[2] === 'apps' && s[3]) appFilter = s[3];
@@ -125,6 +125,8 @@
       });
       box.appendChild(b);
     });
+
+    if (pending) return;
 
     var la = $('ovApps');
     la.textContent = '';
@@ -699,6 +701,7 @@
 
   function deny(u) {
     if (!u) { location.replace('login.html?next=admin.html'); return; }
+    $('main').hidden = false;
     $('dashDenied').hidden = false;
     $('dashBody').hidden = true;
     var why = {
@@ -717,14 +720,21 @@
       if (!auth.current()) { deny(null); return; }
       auth.ready().then(function (u) {
         if (!u || !auth.can('manageUsers')) { deny(u); return; }
-        $('dashBody').hidden = false;
         $('adWho').textContent = u.email;
+        $('adGreeting').hidden = false;
         bindTabs();
         bindForm();
-        renderAll();
         var h = location.hash.replace('#', '');
         select(TABS.indexOf(h) !== -1 ? h : 'overview');
-        window.addEventListener('storage', function () { if (auth.can('manageUsers')) renderAll(); });
+        var dashboard = $('dashBody');
+        dashboard.inert = true;
+        dashboard.hidden = false;
+        dashboard.setAttribute('aria-busy', 'true');
+        dashboard.querySelectorAll('[data-count]').forEach(function (count) { count.textContent = '—'; });
+        renderOverview(true);
+        window.addEventListener('storage', function () {
+          if (!dashboard.inert && auth.can('manageUsers')) renderAll();
+        });
         // host applications come from the server: load now, and again whenever
         // the admin comes back to this tab (another browser may have applied)
         var syncing = false;
@@ -733,7 +743,17 @@
           syncing = true;
           hosting.sync().then(function () { syncing = false; renderAll(); }, function () { syncing = false; });
         }
-        syncApps();
+        function reveal() {
+          if (!auth.can('manageUsers')) { deny(auth.current()); return; }
+          renderAll();
+          dashboard.inert = false;
+          dashboard.removeAttribute('aria-busy');
+        }
+        syncing = true;
+        Promise.allSettled([hosting.sync(), auth.admin.loadUsers()]).then(function () {
+          syncing = false;
+          reveal();
+        });
         window.addEventListener('focus', syncApps);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) syncApps(); });
       });

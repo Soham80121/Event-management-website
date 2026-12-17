@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/my-registrations.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-account-page>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Shared page background: ONE fixed layer behind every section (base
@@ -89,9 +89,9 @@
   <main id="main" tabindex="-1" class="acct-wrap">
     <div class="container">
       <header class="dash-head">
-        <p class="eyebrow" id="hdEyebrow">Event Host</p>
+        <p class="eyebrow" id="hdEyebrow"></p>
         <h1 class="heading-1" id="hdHeading">Host dashboard</h1>
-        <p class="lead">Hi <span id="hdWho">there</span>. <span id="hdLead">Create events, follow their approval and see who registered.</span></p>
+        <p class="lead" id="hdGreeting" hidden>Hi <span id="hdWho"></span>. <span id="hdLead">Create events, follow their approval and see who registered.</span></p>
       </header>
 
       <section class="panel dash-denied" id="dashDenied" hidden>
@@ -102,10 +102,10 @@
 
       <div id="dashBody" hidden>
         <dl class="stats">
-          <div class="stat"><dt>My events</dt><dd id="hdTotal">0</dd></div>
-          <div class="stat"><dt>Pending approval</dt><dd id="hdPending">0</dd></div>
-          <div class="stat"><dt>Live</dt><dd id="hdLive">0</dd></div>
-          <div class="stat"><dt>Registrations</dt><dd id="hdRegs">0</dd></div>
+          <div class="stat"><dt>My events</dt><dd id="hdTotal">—</dd></div>
+          <div class="stat"><dt>Pending approval</dt><dd id="hdPending">—</dd></div>
+          <div class="stat"><dt>Live</dt><dd id="hdLive">—</dd></div>
+          <div class="stat"><dt>Registrations</dt><dd id="hdRegs">—</dd></div>
         </dl>
         <p class="form-alert" id="hdAlert" role="status" hidden></p>
 

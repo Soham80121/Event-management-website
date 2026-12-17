@@ -205,10 +205,11 @@
       return a.ready().then(function (u) {
         if (!u) { cache = []; loaded = false; return; }
         return migrate(u).then(function () {
+          var all = a.can('viewAllRegistrations');
           return Promise.all([
             a.request('/api/me/registrations', {}),
-            a.can('manageOwnEvents') ? a.request('/api/host/registrations', {}) : null,
-            a.can('viewAllRegistrations') ? a.request('/api/admin/registrations', {}) : null
+            all ? a.request('/api/admin/registrations', {}) :
+              a.can('manageOwnEvents') ? a.request('/api/host/registrations', {}) : null
           ]);
         }).then(function (res) {
           if (res[0].httpStatus !== 200) return;

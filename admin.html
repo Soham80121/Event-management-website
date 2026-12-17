@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/my-registrations.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-account-page>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Shared page background: ONE fixed layer behind every section (base
@@ -91,7 +91,7 @@
       <header class="dash-head">
         <p class="eyebrow">Admin</p>
         <h1 class="heading-1">Admin panel</h1>
-        <p class="lead">Signed in as <span id="adWho">admin</span>. Review applications and events, and manage users, events and registrations.</p>
+        <p class="lead" id="adGreeting" hidden>Signed in as <span id="adWho"></span>. Review applications and events, and manage users, events and registrations.</p>
       </header>
 
       <section class="panel dash-denied" id="dashDenied" hidden>

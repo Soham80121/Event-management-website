@@ -11,6 +11,9 @@
 }
 .auth-wrap:focus, .acct-wrap:focus { outline: none; }
 .acct-wrap[hidden] { display: none; }
+[data-profile-pending] > .container > :not(.profile-head),
+[data-profile-pending] .profile-head__facts,
+[data-profile-pending] .profile-head__out { display: none; }
 
 /* ---------- Shared card material ---------- */
 .auth-card, .panel, .profile-head {

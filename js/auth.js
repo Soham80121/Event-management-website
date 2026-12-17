@@ -196,7 +196,7 @@
     };
   }
 
-  /** Ask the server who is signed in (and, for admins, load every account). */
+  /** Ask the server who is signed in. */
   function refresh(u) {
     if (!u) {
       check = { userId: null, verified: false, status: 'signed-out', promise: Promise.resolve(false) };
@@ -215,11 +215,7 @@
       cacheUsers([data.user]);
       state.verified = data.user.role === 'admin';
       state.status = data.adminConfigured === false ? 'not-configured' : 'ok';
-      if (!state.verified) return false;
-      return api('/api/admin/users', { token: token() }).then(function (list) {
-        if (list.httpStatus === 200 && Array.isArray(list.users)) cacheUsers(list.users, true);
-        return true;
-      });
+      return state.verified;
     }).then(function (v) { emit(); return v; });
     return state.promise;
   }
@@ -371,6 +367,15 @@
     admin: {
       _require: function () {
         if (!Eventora.auth.can('manageUsers')) throw new Error('Admin only');
+      },
+      loadUsers: function () {
+        this._require();
+        var sessionToken = token();
+        return api('/api/admin/users', { token: sessionToken }).then(function (list) {
+          if (token() === sessionToken && list.httpStatus === 200 && Array.isArray(list.users)) {
+            cacheUsers(list.users, true);
+          }
+        });
       },
       listUsers: function () {
         this._require();

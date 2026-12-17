@@ -53,6 +53,12 @@
       });
     }
   }
+  // Account pages load their own data after checking the session.
+  if (document.body.hasAttribute('data-account-page')) {
+    once();
+    return;
+  }
+
   var jobs = [];
   if (Eventora.hosting && Eventora.hosting.loadPublic) jobs.push(Eventora.hosting.loadPublic(2500));
   if (Eventora.registrations && Eventora.registrations.sync) jobs.push(Eventora.registrations.sync());
