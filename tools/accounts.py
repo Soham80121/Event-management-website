@@ -34,6 +34,7 @@ What is done properly here:
 """
 import base64
 import hashlib
+from functools import lru_cache
 import hmac
 import html
 import json
@@ -154,6 +155,11 @@ def hash_password(password: str) -> str:
     digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P,
                             maxmem=SCRYPT_MAXMEM, dklen=SCRYPT_LEN)
     return "scrypt$%d$%d$%d$%s$%s" % (SCRYPT_N, SCRYPT_R, SCRYPT_P, b64(salt), b64(digest))
+
+
+@lru_cache(maxsize=1)
+def dummy_password_hash() -> str:
+    return hash_password(secrets.token_hex(16))
 
 
 def verify_password(password: str, stored: str):
@@ -452,7 +458,6 @@ class Accounts:
         self.clock = clock
         self.log = log
         self.lock = threading.RLock()
-        self.dummy_hash = hash_password(secrets.token_hex(16))   # equal work for unknown emails
         self.login_failures = {}      # key -> [timestamps]
         self.locked_until = {}        # key -> time
         self.signups = {}             # client -> [timestamps]
@@ -559,7 +564,9 @@ class Accounts:
                 return 429, {"ok": False, "retryAfter": wait,
                              "error": "Too many sign-in attempts. Wait %d seconds and try again." % wait}
             user = self.store.by_email(email)
-            stored = user["password"] if user and user.get("password") else self.dummy_hash
+            # Perform the same password verification work for unknown emails.
+            dummy_hash = dummy_password_hash()
+            stored = user["password"] if user and user.get("password") else dummy_hash
         ok, rehash = verify_password(password, stored)
         ok = ok and user is not None
         with self.lock:

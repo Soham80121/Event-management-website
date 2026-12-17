@@ -6,6 +6,13 @@ from tools.vercel_store import restore_auth, save_auth, snapshot
 
 app = Flask(__name__)
 CATALOGUE = catalogue.load(ROOT)
+READ_ONLY_ROUTES = {
+    "/api/auth/me", "/api/events/public",
+    "/api/me/applications", "/api/me/events", "/api/me/registrations",
+    "/api/host/registrations",
+    "/api/admin/applications", "/api/admin/events", "/api/admin/registrations",
+    "/api/admin/users", "/api/admin/audit",
+}
 
 
 class RequestMailer(accounts.Mailer):
@@ -33,16 +40,19 @@ def handle_api(route=None):
     body = request.get_json(silent=True)
     if not isinstance(body, dict):
         return jsonify(ok=False, error="Bad request"), 400
+    read_only = path in READ_ONLY_ROUTES
     try:
-        with snapshot() as (data_dir, state):
+        with snapshot(read_only=read_only) as (data_dir, state):
             config = accounts.load_config(ROOT)
             config["legacy_import"] = False
             service = accounts.Accounts(config, accounts.Store(data_dir), RequestMailer(config))
-            restore_auth(service, state)
+            if not read_only:
+                restore_auth(service, state)
             data = eventdata.EventData(service, CATALOGUE, data_dir)
             client = request.headers.get("x-vercel-forwarded-for", request.remote_addr or "")
             status, payload = dispatch(path, body, client, service, data)
-            save_auth(service, state)
+            if not read_only:
+                save_auth(service, state)
         return jsonify(payload), status
     except Exception as exc:
         app.logger.error("EvAtlas API failed (%s)", type(exc).__name__)

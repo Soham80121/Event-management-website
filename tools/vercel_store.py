@@ -26,12 +26,13 @@ def connect():
 
 
 @contextmanager
-def snapshot():
+def snapshot(*, read_only=False):
     with connect() as db:
-        db.execute("SET LOCAL lock_timeout = '5s'")
-        row = db.execute(
-            "SELECT payload FROM evatlas_state WHERE id = 1 FOR UPDATE"
-        ).fetchone()
+        query = "SELECT payload FROM evatlas_state WHERE id = 1"
+        if not read_only:
+            db.execute("SET LOCAL lock_timeout = '5s'")
+            query += " FOR UPDATE"
+        row = db.execute(query).fetchone()
         if row is None:
             raise RuntimeError("EvAtlas database has not been initialized")
         state = row[0]
@@ -41,6 +42,8 @@ def snapshot():
                 if name in state:
                     (data_dir / name).write_text(state[name], encoding="utf-8")
             yield data_dir, state
+            if read_only:
+                return
             for name in DATA_FILES:
                 path = data_dir / name
                 if path.is_file():
