@@ -699,7 +699,6 @@
 
   function deny(u) {
     if (!u) { location.replace('login.html?next=admin.html'); return; }
-    $('accountLoading').hidden = true;
     $('main').hidden = false;
     $('dashDenied').hidden = false;
     $('dashBody').hidden = true;
@@ -720,6 +719,7 @@
       auth.ready().then(function (u) {
         if (!u || !auth.can('manageUsers')) { deny(u); return; }
         $('adWho').textContent = u.email;
+        $('adGreeting').hidden = false;
         bindTabs();
         bindForm();
         var h = location.hash.replace('#', '');
@@ -738,7 +738,6 @@
           renderAll();
           $('dashBody').hidden = false;
           $('main').hidden = false;
-          $('accountLoading').hidden = true;
         }
         syncing = true;
         Promise.allSettled([hosting.sync(), auth.admin.loadUsers()]).then(function () {

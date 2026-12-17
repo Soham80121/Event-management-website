@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body data-account-page data-account-pending>
+<body data-account-page>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Shared page background: ONE fixed layer behind every section (base
@@ -84,14 +84,13 @@
   </header>
 
   <div class="page-shell">
-  <div class="acct-wrap account-loading" id="accountLoading" role="status"><p class="container">Loading your profile…</p></div>
-  <main id="main" tabindex="-1" class="acct-wrap" hidden>
+  <main id="main" tabindex="-1" class="acct-wrap" data-profile-pending>
     <div class="container">
       <header class="profile-head">
         <span class="profile-head__avatar" id="pfAvatar" aria-hidden="true"></span>
         <div class="profile-head__text">
           <p class="eyebrow">Your account</p>
-          <h1 class="heading-1 profile-head__name" id="pfName"></h1>
+          <h1 class="heading-1 profile-head__name" id="pfName">Profile</h1>
           <p class="profile-head__email" id="pfEmail"></p>
           <dl class="profile-head__facts">
             <div><dt>Role</dt><dd><span id="pfRole" class="role-badge"></span></dd></div>

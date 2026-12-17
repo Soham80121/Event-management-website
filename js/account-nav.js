@@ -137,14 +137,6 @@
 
   Eventora.accountNav = {
     init: function () {
-      if (document.body.hasAttribute('data-account-pending') && Eventora.auth) {
-        Eventora.auth.ready().then(function () {
-          render();
-          document.body.removeAttribute('data-account-pending');
-          Eventora.auth.onChange(render);
-        });
-        return;
-      }
       render();
       routeHostPage();
       if (Eventora.auth) {
