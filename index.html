@@ -29,11 +29,14 @@
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/motion.css">
 
-  <!-- Arm the entrance timeline before first paint. The 4s failsafe guarantees
-       content can never be stranded invisible if a script fails to load. -->
+  <!-- Play the hero entrance on direct visits, before the first paint. -->
   <script>
-    document.documentElement.classList.add('intro');
-    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 4000);
+    (function () {
+      var internal = document.referrer && new URL(document.referrer).origin === location.origin;
+      if (location.hash || internal) return;
+      document.documentElement.classList.add('intro');
+      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 4000);
+    })();
   </script>
 </head>
 <body>
