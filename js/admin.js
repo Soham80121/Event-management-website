@@ -699,6 +699,8 @@
 
   function deny(u) {
     if (!u) { location.replace('login.html?next=admin.html'); return; }
+    $('accountLoading').hidden = true;
+    $('main').hidden = false;
     $('dashDenied').hidden = false;
     $('dashBody').hidden = true;
     var why = {
@@ -717,11 +719,9 @@
       if (!auth.current()) { deny(null); return; }
       auth.ready().then(function (u) {
         if (!u || !auth.can('manageUsers')) { deny(u); return; }
-        $('dashBody').hidden = false;
         $('adWho').textContent = u.email;
         bindTabs();
         bindForm();
-        renderAll();
         var h = location.hash.replace('#', '');
         select(TABS.indexOf(h) !== -1 ? h : 'overview');
         window.addEventListener('storage', function () { if (auth.can('manageUsers')) renderAll(); });
@@ -733,7 +733,18 @@
           syncing = true;
           hosting.sync().then(function () { syncing = false; renderAll(); }, function () { syncing = false; });
         }
-        syncApps();
+        function reveal() {
+          if (!auth.can('manageUsers')) { deny(auth.current()); return; }
+          renderAll();
+          $('dashBody').hidden = false;
+          $('main').hidden = false;
+          $('accountLoading').hidden = true;
+        }
+        syncing = true;
+        Promise.allSettled([hosting.sync(), auth.admin.loadUsers()]).then(function () {
+          syncing = false;
+          reveal();
+        });
         window.addEventListener('focus', syncApps);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) syncApps(); });
       });

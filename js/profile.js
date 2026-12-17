@@ -34,7 +34,6 @@
     $('pfName').textContent = u.name;
     $('pfEmail').textContent = u.email;
     var role = $('pfRole');
-    // the admin account shows "Admin" from the start (the server re-confirms it a moment later)
     var shown = isAdmin(u) ? 'admin' : u.role;
     role.className = 'role-badge role-badge--' + shown;
     role.textContent = auth.ROLE_LABELS[shown];
@@ -297,23 +296,25 @@
     init: function () {
       if (!$('profileForm') || !Eventora.auth) return;
       auth = Eventora.auth; F = Eventora.forms; V = Eventora.validate;
-      var u = auth.current();
-      if (!u) { location.replace('login.html?next=profile.html'); return; }
-      // old link: an admin's event form is now Host an Event (host.html)
-      if (location.hash === '#create-event' && isAdmin(u)) { location.replace('host.html'); return; }
-      document.getElementById('main').hidden = false;
-      fillProfileForm(u);
-      bindProfileForm();
-      bindHostForm();
-      $('pfSignOut').addEventListener('click', function () { auth.signOut(); location.href = 'index.html'; });
-      renderAll();
-      // the session (and role) is confirmed by the server, then applications are loaded from it
-      auth.ready().then(function () { renderAll(); return Eventora.hosting.sync(); }).then(renderAll);
-      auth.onChange(function (x) { if (x) renderAll(); });
-      if (location.hash === '#host-application') {
-        var sec = $('host-application');
-        if (sec) sec.scrollIntoView({ block: 'start' });
-      }
+      auth.ready().then(function (u) {
+        if (!u) { location.replace('login.html?next=profile.html'); return; }
+        // Support the old link to the admin's event form.
+        if (location.hash === '#create-event' && isAdmin(u)) { location.replace('host.html'); return; }
+        fillProfileForm(u);
+        bindProfileForm();
+        bindHostForm();
+        $('pfSignOut').addEventListener('click', function () { auth.signOut(); location.href = 'index.html'; });
+        renderAll();
+        $('main').hidden = false;
+        $('accountLoading').hidden = true;
+        if (isAdmin(u)) Eventora.registrations.sync().then(renderAll);
+        else Eventora.hosting.sync().then(renderAll);
+        auth.onChange(function (x) { if (x) renderAll(); });
+        if (location.hash === '#host-application') {
+          var sec = $('host-application');
+          if (sec && !sec.hidden) sec.scrollIntoView({ block: 'start' });
+        }
+      });
     }
   };
 })(window.Eventora);

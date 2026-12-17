@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-account-page data-account-pending>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Shared page background: ONE fixed layer behind every section (base
@@ -84,6 +84,7 @@
   </header>
 
   <div class="page-shell">
+  <div class="acct-wrap account-loading" id="accountLoading" role="status"><p class="container">Loading your profile…</p></div>
   <main id="main" tabindex="-1" class="acct-wrap" hidden>
     <div class="container">
       <header class="profile-head">

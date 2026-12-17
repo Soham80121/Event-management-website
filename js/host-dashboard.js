@@ -203,6 +203,8 @@
 
   function deny(u) {
     if (!u) { location.replace('login.html?next=host-dashboard.html'); return; }
+    $('accountLoading').hidden = true;
+    $('main').hidden = false;
     $('dashDenied').hidden = false;
     $('dashBody').hidden = true;
   }
@@ -223,12 +225,17 @@
           $('hdPending').parentNode.hidden = true;
           $('hdPending').closest('.stats').classList.add('stats--three');
         }
-        $('dashBody').hidden = false;
         $('hdWho').textContent = u.name;
         bindForm();
-        render();
-        hosting.sync().then(render);                       // the host's events saved on the server
-        if (location.hash === '#create') $('create').scrollIntoView({ block: 'start' });
+        function reveal() {
+          if (!auth.can('manageOwnEvents')) { deny(auth.current()); return; }
+          render();
+          $('dashBody').hidden = false;
+          $('main').hidden = false;
+          $('accountLoading').hidden = true;
+          if (location.hash === '#create') $('create').scrollIntoView({ block: 'start' });
+        }
+        hosting.sync().then(reveal, reveal);
         $('regsDialog').querySelector('[data-close]').addEventListener('click', function () { $('regsDialog').close(); });
         auth.onChange(function (x) { if (!x || !auth.can('manageOwnEvents') || (x.role === 'admin') !== isAdmin) location.reload(); });
       });

@@ -11,6 +11,7 @@
 }
 .auth-wrap:focus, .acct-wrap:focus { outline: none; }
 .acct-wrap[hidden] { display: none; }
+[data-account-pending] #nav { visibility: hidden; }
 
 /* ---------- Shared card material ---------- */
 .auth-card, .panel, .profile-head {
