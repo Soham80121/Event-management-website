@@ -206,6 +206,7 @@ input[type="date"].field__input, input[type="time"].field__input { color-scheme:
 .host-panel__head { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
 .host-panel__head .heading-2 { margin: 0; }
 .host-state { display: grid; gap: var(--space-3); justify-items: start; }
+#hostStatusMsg:not([hidden]) + .host-state { margin-block-start: var(--space-3); }
 .host-state:focus { outline: none; }
 .host-state__title { font-weight: var(--fw-bold); font-size: var(--fs-body-lg); }
 .host-state__text { color: var(--c-ink-90); max-width: 64ch; }
