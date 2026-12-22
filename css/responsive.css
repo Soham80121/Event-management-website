@@ -82,6 +82,9 @@
 
 /* ---------- PHONE <= 700px : a genuine flow column ---------- */
 @media (max-width: 700px) {
+  .navmenu, .burger span { transition: none; }
+  .navmenu { transform: none; }
+
   :root { --phone-nav-h: 58px; --phone-nav-top: clamp(10px, 1.5vh, 15px); }
 
   .canvas {
