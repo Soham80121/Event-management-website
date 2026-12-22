@@ -22,8 +22,6 @@
     sub1:     { tw: 332,   tc: 8.4,  y: 300.5, pre: 'translateX(-50%)' },
     sub2:     { tw: 276,   tc: 8.4,  y: 316.5, pre: 'translateX(-50%)' },
     badgeTxt: { tw: 184,   tc: 9.4,  pre: 'translate(2px,-1px)' },
-    wmName:   { tw: 70,    tc: 11.4, y: 38.5 },
-    ctaLabel: { tw: 86,    tc: 8.9 },
     vpLabel:  { tw: 90,    tc: 9.5 }    // "Explore Events" at 0.95 of natural width
   };
   var CTA_BOTTOM = 349 + 54.5;   // hero CTA: top + height (components.css .cta2)
@@ -173,29 +171,13 @@
   }
 
   function fitterTargets() {
-    return ['h1a', 'h1b', 'sub1', 'sub2', 'badgeTxt', 'wmName', 'ctaLabel', 'vpLabel'];
+    return ['h1a', 'h1b', 'sub1', 'sub2', 'badgeTxt', 'vpLabel'];
   }
 
   /** Runs the type fitter for the current mode. */
-  var CTA_REFERENCE = 'Host an Event';
-  /** Target width for a non-reference nav label: same type size, natural width. */
-  function ctaWidth(node, cfg, k) {
-    var F = Eventora.fitter;
-    var text = node.textContent;
-    node.style.transform = 'none';
-    node.style.fontSize = (cfg.tc / F.capRatio(node)) + 'px';
-    var w = F.inkWidth(node, k);
-    node.textContent = CTA_REFERENCE;
-    var ref = F.inkWidth(node, k);
-    node.textContent = text;
-    // longer labels may use a little of the button's side padding (up to +10%)
-    return ref > 0 && w > 0 ? Math.min(cfg.tw * 1.1, cfg.tw * w / ref) : cfg.tw;
-  }
-
   function layout() {
     var F = Eventora.fitter;
     var k = state.k;
-    var navK = els.navlayer ? els.navlayer.getBoundingClientRect().width / CANVAS_W || k : k;
 
     if (state.mode === 'phone') {
       // Hand back EVERY inline style the fitter wrote, or a stale transform
@@ -214,16 +196,9 @@
       var cfg = TYPE[id];
       var node = $(id);
       if (!node) return;
-      var tw = cfg.tw;
-      var scale = id === 'wmName' || id === 'ctaLabel' ? navK : k;
-      // The nav button's label depends on the role ("Host an Event", "Host
-      // Dashboard", "Admin Panel"). The 86px target is the reference label's
-      // width; other labels keep their natural proportion, at most 10% wider.
-      if (id === 'ctaLabel' && node.textContent !== CTA_REFERENCE) tw = ctaWidth(node, cfg, scale);
-      F.fitBox(node, tw * T, cfg.tc * T, cfg.pre, scale);
+      F.fitBox(node, cfg.tw * T, cfg.tc * T, cfg.pre, k);
       if (cfg.y !== undefined) F.baseline(node, cfg.y);
     });
-    if (els.navBtn) F.centreLabel(els.navBtn, $('ctaLabel'), TYPE.ctaLabel.tc * T, navK);
     if (els.heroBtn) F.centreLabel(els.heroBtn, $('vpLabel'), TYPE.vpLabel.tc * T, k);
 
 
@@ -237,7 +212,6 @@
       els.canvas = $('canvas');          // hero canvas (home page only)
       els.navlayer = $('navlayer');      // fixed nav layer (every page)
       els.links = $('links');
-      els.navBtn = document.querySelector('.nav .btn');
       els.heroBtn = document.querySelector('.cta2');
 
       // Fallback for browsers without overflow:clip — never let focus or
