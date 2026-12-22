@@ -24,6 +24,12 @@
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/my-registrations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/core.js"></script>
+  <script src="js/fitter.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/account-nav.js"></script>
 </head>
 <body data-account-page>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -84,6 +90,12 @@
       </div>
     </nav>
   </header>
+  <script>
+    // Apply the signed-in navigation and its dimensions as soon as the header is parsed.
+    Eventora.nav.init();
+    Eventora.accountNav.init();
+    Eventora.layout.init();
+  </script>
 
   <div class="page-shell">
   <main id="main" tabindex="-1" class="acct-wrap">
@@ -224,20 +236,14 @@
     </footer>
   </div>
 
-  <script src="js/core.js"></script>
   <script src="js/events.js"></script>
   <script src="js/starfield.js"></script>
-  <script src="js/fitter.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/nav.js"></script>
   <script src="js/validate.js"></script>
   <script src="js/registrations.js"></script>
-  <script src="js/auth.js"></script>
   <script src="js/hosting.js"></script>
   <script src="js/identity.js"></script>
   <script src="js/forms.js"></script>
   <script src="js/confirm.js"></script>
-  <script src="js/account-nav.js"></script>
   <script src="js/qr.js"></script>
   <script src="js/event-form.js"></script>
   <script src="js/admin.js"></script>

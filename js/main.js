@@ -50,10 +50,12 @@
     }
   }
   // Navigation is usable before events and bookings finish loading.
-  start('nav', 'init');
-  start('accountNav', 'init');
   start('carousel', 'init');
-  start('layout', 'init');
+  if (!Eventora.layout || !Eventora.layout.state.ready) {
+    start('nav', 'init');
+    start('accountNav', 'init');
+    start('layout', 'init');
+  }
 
   // Account pages load their own data after checking the session.
   if (document.body.hasAttribute('data-account-page')) {
