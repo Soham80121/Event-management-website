@@ -175,7 +175,13 @@ input[type="date"].field__input, input[type="time"].field__input { color-scheme:
 .profile-head__email { color: var(--c-ink-90); overflow-wrap: anywhere; }
 .profile-head__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-2); }
 .profile-head__facts dt { font-size: var(--fs-caption); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--c-muted); }
-.profile-head__facts dd { margin-top: 3px; font-size: var(--fs-small); }
+.profile-head__facts dd {
+  display: flex;
+  align-items: center;
+  min-block-size: 26px;
+  margin-top: var(--space-1);
+  font-size: var(--fs-small);
+}
 .profile-head__facts code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--c-cyan-pale); }
 .profile-head__out { align-self: start; }
 
