@@ -29,8 +29,6 @@
   var CTA_BOTTOM = 349 + 54.5;   // hero CTA: top + height (components.css .cta2)
   var MOCK_TOP = 558;            // browser mock top (showcase.css .browser)
   var RING_GAP_ABOVE = 28;       // tall tablets: max empty gap kept between CTA and ring (design px)
-  var LINK_CAP = 7.9;       // shared cap height of the nav links
-  var LINK_ROW_W = 317;     // the whole link row is squeezed to this width
 
   var state = { k: 1, mode: 'desktop', tboost: 1 };
   var els = {};
@@ -194,17 +192,10 @@
     return ref > 0 && w > 0 ? Math.min(cfg.tw * 1.1, cfg.tw * w / ref) : cfg.tw;
   }
 
-  /** Extra pill width in design px (0 = the reference layout). */
-  function setNavExtra(px) {
-    var nav = $('nav');
-    if (!nav) return;
-    if (px > 0.5) nav.style.setProperty('--nav-extra', px.toFixed(2) + 'px');
-    else nav.style.removeProperty('--nav-extra');
-  }
-
   function layout() {
     var F = Eventora.fitter;
     var k = state.k;
+    var navK = els.navlayer ? els.navlayer.getBoundingClientRect().width / CANVAS_W || k : k;
 
     if (state.mode === 'phone') {
       // Hand back EVERY inline style the fitter wrote, or a stale transform
@@ -213,7 +204,6 @@
       els.links.style.fontSize = '';
       els.links.style.transform = '';
       Array.prototype.forEach.call(els.links.children, function (a) { a.style.fontSize = ''; });
-      setNavExtra(0);
       updateNavOffset();
       placeCards();
       return;
@@ -225,45 +215,17 @@
       var node = $(id);
       if (!node) return;
       var tw = cfg.tw;
+      var scale = id === 'wmName' || id === 'ctaLabel' ? navK : k;
       // The nav button's label depends on the role ("Host an Event", "Host
       // Dashboard", "Admin Panel"). The 86px target is the reference label's
       // width; other labels keep their natural proportion, at most 10% wider.
-      if (id === 'ctaLabel' && node.textContent !== CTA_REFERENCE) tw = ctaWidth(node, cfg, k);
-      F.fitBox(node, tw * T, cfg.tc * T, cfg.pre, k);
+      if (id === 'ctaLabel' && node.textContent !== CTA_REFERENCE) tw = ctaWidth(node, cfg, scale);
+      F.fitBox(node, tw * T, cfg.tc * T, cfg.pre, scale);
       if (cfg.y !== undefined) F.baseline(node, cfg.y);
     });
-    if (els.navBtn) F.centreLabel(els.navBtn, $('ctaLabel'), TYPE.ctaLabel.tc * T, k);
+    if (els.navBtn) F.centreLabel(els.navBtn, $('ctaLabel'), TYPE.ctaLabel.tc * T, navK);
     if (els.heroBtn) F.centreLabel(els.heroBtn, $('vpLabel'), TYPE.vpLabel.tc * T, k);
 
-    // Nav links: one shared size, then squeeze the whole row. The five
-    // reference links (Home … Contact) always fill LINK_ROW_W; extra links
-    // ("Search" [data-nav-extra], the admin's "Host an Event") keep that same
-    // scale and widen the pill symmetrically by their own width (--nav-extra,
-    // see components.css), so the reference design never gets condensed.
-    els.links.style.transform = '';
-    var links = Array.prototype.slice.call(els.links.children);
-    var extras = links.filter(function (a) { return a.id === 'navHostLink' || a.hasAttribute('data-nav-extra'); });
-    var navExtra = 0;
-    if (state.mode === 'tablet') {
-      links.forEach(function (a) { a.style.fontSize = ''; });
-    } else {
-      links.forEach(function (a) { a.style.fontSize = ''; });
-      var fs = LINK_CAP / F.capRatio(links[0]);
-      links.forEach(function (a) { a.style.fontSize = fs + 'px'; });
-      var rowW = F.inkWidth(els.links, k);
-      var baseW = rowW;
-      if (extras.length) {
-        extras.forEach(function (a) { a.style.display = 'none'; });
-        baseW = F.inkWidth(els.links, k);
-        extras.forEach(function (a) { a.style.display = ''; });
-      }
-      if (baseW > 0) {
-        var sx = LINK_ROW_W / baseW;
-        els.links.style.transform = 'scaleX(' + sx + ')';
-        navExtra = (rowW - baseW) * sx;
-      }
-    }
-    setNavExtra(navExtra);
 
     updateNavOffset();
     placeCards();

@@ -289,6 +289,20 @@
       }).map(function (e) { return { src: e.image.src, alt: e.image.alt, category: e.category }; });
     },
 
+    /** Load only the data displayed on the host dashboard. */
+    syncOwnEvents: function () {
+      var u = me();
+      if (!u || !auth().can('manageOwnEvents')) return Promise.resolve();
+      return carryOverEvents(u).then(function () {
+        return Promise.all([
+          auth().request('/api/me/events', {}),
+          Eventora.registrations && Eventora.registrations.sync()
+        ]);
+      }).then(function (res) {
+        if (res[0].httpStatus === 200) evCache.mine = res[0].events;
+      });
+    },
+
     /* ----- applications (signed-in user) ----- */
     /** Load applications from the server (own; admins also every one). Resolves when done. */
     sync: function () {

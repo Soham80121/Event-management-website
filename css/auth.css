@@ -11,6 +11,9 @@
 }
 .auth-wrap:focus, .acct-wrap:focus { outline: none; }
 .acct-wrap[hidden] { display: none; }
+[data-profile-pending] > .container > :not(.profile-head),
+[data-profile-pending] .profile-head__facts,
+[data-profile-pending] .profile-head__out { display: none; }
 
 /* ---------- Shared card material ---------- */
 .auth-card, .panel, .profile-head {
@@ -172,7 +175,13 @@ input[type="date"].field__input, input[type="time"].field__input { color-scheme:
 .profile-head__email { color: var(--c-ink-90); overflow-wrap: anywhere; }
 .profile-head__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-2); }
 .profile-head__facts dt { font-size: var(--fs-caption); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--c-muted); }
-.profile-head__facts dd { margin-top: 3px; font-size: var(--fs-small); }
+.profile-head__facts dd {
+  display: flex;
+  align-items: center;
+  min-block-size: 26px;
+  margin-top: var(--space-1);
+  font-size: var(--fs-small);
+}
 .profile-head__facts code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--c-cyan-pale); }
 .profile-head__out { align-self: start; }
 
@@ -203,6 +212,7 @@ input[type="date"].field__input, input[type="time"].field__input { color-scheme:
 .host-panel__head { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
 .host-panel__head .heading-2 { margin: 0; }
 .host-state { display: grid; gap: var(--space-3); justify-items: start; }
+#hostStatusMsg:not([hidden]) + .host-state { margin-block-start: var(--space-3); }
 .host-state:focus { outline: none; }
 .host-state__title { font-weight: var(--fw-bold); font-size: var(--fs-body-lg); }
 .host-state__text { color: var(--c-ink-90); max-width: 64ch; }

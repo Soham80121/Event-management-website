@@ -1,0 +1,12 @@
+{
+  "buildCommand": "python tools/build_static.py",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{tools/*.py,js/events.js}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:route*", "destination": "/api?route=:route*" }
+  ]
+}

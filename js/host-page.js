@@ -49,9 +49,21 @@
     init: function () {
       if (!$('hostSubmit') || !Eventora.auth || !Eventora.eventForm) return;
       var auth = Eventora.auth;
-      if (!auth.current()) return;                       // visitor: keep the intro
+      var cached = auth.current();
+      if (!cached) return;                               // visitor: keep the intro
+      var formShown = cached.role === 'host';
+      if (formShown) showForm(cached);
       auth.ready().then(function (u) {
-        if (u && auth.can('manageOwnEvents')) showForm(u);
+        if (u && auth.can('manageOwnEvents')) {
+          if (!formShown) showForm(u);
+          return;
+        }
+        if (formShown) {
+          $('hostSubmit').hidden = true;
+          $('hostIntro').hidden = false;
+          $('main').className = 'page-hero-wrap';
+        }
+        if (u && u.role === 'user') location.replace('profile.html#host-application');
       });
     }
   };

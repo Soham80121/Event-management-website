@@ -203,6 +203,7 @@
 
   function deny(u) {
     if (!u) { location.replace('login.html?next=host-dashboard.html'); return; }
+    $('main').hidden = false;
     $('dashDenied').hidden = false;
     $('dashBody').hidden = true;
   }
@@ -215,20 +216,29 @@
       auth.ready().then(function (u) {
         if (!u || !auth.can('manageOwnEvents')) { deny(u); return; }
         isAdmin = u.role === 'admin';
+        $('hdEyebrow').textContent = isAdmin ? 'Admin' : 'Event Host';
         if (isAdmin) {
-          $('hdEyebrow').textContent = 'Admin';
           $('hdLead').textContent = 'Create events, see them live straight away and see who registered.';
           $('hdFormHint').textContent = 'Your events are published on EvAtlas as soon as you create them.';
           // no approval step for the admin: drop the "Pending approval" card
           $('hdPending').parentNode.hidden = true;
           $('hdPending').closest('.stats').classList.add('stats--three');
         }
-        $('dashBody').hidden = false;
         $('hdWho').textContent = u.name;
+        $('hdGreeting').hidden = false;
         bindForm();
-        render();
-        hosting.sync().then(render);                       // the host's events saved on the server
+        var dashboard = $('dashBody');
+        dashboard.inert = true;
+        dashboard.hidden = false;
+        dashboard.setAttribute('aria-busy', 'true');
         if (location.hash === '#create') $('create').scrollIntoView({ block: 'start' });
+        function reveal() {
+          if (!auth.can('manageOwnEvents')) { deny(auth.current()); return; }
+          render();
+          dashboard.inert = false;
+          dashboard.removeAttribute('aria-busy');
+        }
+        hosting.syncOwnEvents().then(reveal, reveal);
         $('regsDialog').querySelector('[data-close]').addEventListener('click', function () { $('regsDialog').close(); });
         auth.onChange(function (x) { if (!x || !auth.can('manageOwnEvents') || (x.role === 'admin') !== isAdmin) location.reload(); });
       });

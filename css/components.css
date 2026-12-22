@@ -128,6 +128,7 @@
   border-radius: var(--radius-md); font-size: 14px; font-weight: var(--fw-medium); letter-spacing: -.005em;
 }
 .nav .btn span { margin-top: 0; }
+.nav .btn:hover { transform: none; }
 
 /* Instance B — hero CTA (no top streak, no hairline; 13px radius per reference).
    Reference: left 526 / width 121 for a 10-character label. "Explore Events"
@@ -194,17 +195,31 @@
 .acct__label {          /* visible in the narrow-screen menu only */
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-.acct:hover { transform: translateY(-1px); filter: brightness(1.15); }
+.acct:hover { filter: brightness(1.15); }
 .acct:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 
-/* ---------- Extra nav link (admins: "Host an Event", js/account-nav.js) ----------
-   js/layout.js keeps the five reference links at their reference scale and
-   publishes the extra link's width as --nav-extra (design px). The pill grows
-   by that much on both sides equally (still centred on x=586.5); the account
-   entry and the CTA slide right by the same amount. Without the extra link
-   the variable is unset and every coordinate is the reference one. */
+/* Reserve the full desktop frame at first paint for every account role. */
 @media (min-width: 1081px) {
-  .nav { left: calc(247px - var(--nav-extra, 0px) / 2); width: calc(678px + var(--nav-extra, 0px)); }
-  .acct { left: calc(486px + var(--nav-extra, 0px)); }
-  .nav .btn { left: calc(530.7px + var(--nav-extra, 0px)); }
+  .nav { left: 192px; width: 788px; }
+  .links { width: 427px; justify-content: space-between; gap: 0; }
+  .links:has(#navHostLink) { gap: 9px; }
+  .links:has(#navHostLink) a { font-size: 10.75px; }
+  .acct { left: 596px; }
+  .nav .btn { left: 640.7px; }
+
+}
+
+/* The frame has one size per breakpoint. Dashboard content, web fonts,
+   and viewport height do not participate in navbar sizing. */
+@media (min-width: 701px) and (max-width: 1080px) {
+  .navlayer { transform: translateX(-50%) scale(.9); }
+}
+@media (min-width: 1081px) {
+  .navlayer { transform: translateX(-50%) scale(1.28); }
+}
+@media (min-width: 1440px) {
+  .navlayer { transform: translateX(-50%) scale(1.5); }
+}
+@media (min-width: 1680px) {
+  .navlayer { transform: translateX(-50%) scale(1.62); }
 }

@@ -18,15 +18,11 @@
 
   function boot() {
     start('starfield', 'init');
-    start('carousel',  'init');
     start('mock',      'init');
     start('eventCards', 'mount');   // before sections: deep links need the final page height
     start('eventFilters', 'init');
     start('exploreCarousel', 'init');
     start('eventDetail', 'init');     // after the carousel: it grows from its posters
-    start('nav',       'init');
-    start('accountNav', 'init');
-    start('layout',    'init');
     start('sections',  'init');
     start('myRegistrations', 'init');
     start('authPages', 'init');
@@ -53,6 +49,20 @@
       });
     }
   }
+  // Navigation is usable before events and bookings finish loading.
+  start('carousel', 'init');
+  if (!Eventora.layout || !Eventora.layout.state.ready) {
+    start('nav', 'init');
+    start('accountNav', 'init');
+    start('layout', 'init');
+  }
+
+  // Account pages load their own data after checking the session.
+  if (document.body.hasAttribute('data-account-page')) {
+    once();
+    return;
+  }
+
   var jobs = [];
   if (Eventora.hosting && Eventora.hosting.loadPublic) jobs.push(Eventora.hosting.loadPublic(2500));
   if (Eventora.registrations && Eventora.registrations.sync) jobs.push(Eventora.registrations.sync());

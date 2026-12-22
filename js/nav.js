@@ -6,6 +6,36 @@
   'use strict';
 
   var nav, burger, menu;
+  var prefetched = new Set();
+
+  function prefetch(anchor) {
+    if (!anchor || anchor.hasAttribute('download') ||
+        (navigator.connection && navigator.connection.saveData)) return;
+    var url = new URL(anchor.href, location.href);
+    if (url.origin !== location.origin || !url.pathname.endsWith('.html')) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    url.hash = '';
+    if (prefetched.has(url.href)) return;
+    prefetched.add(url.href);
+    var hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.href = url.href;
+    document.head.appendChild(hint);
+  }
+
+  function warmNavigation() {
+    function warmLinks() {
+      nav.querySelectorAll('a[href]').forEach(prefetch);
+    }
+    // Warm HTML after the current page loads so its assets take priority.
+    if (document.readyState === 'complete') warmLinks();
+    else window.addEventListener('load', warmLinks, { once: true });
+
+    // A user can point at or focus a link before the page finishes loading.
+    function onIntent(e) { prefetch(e.target.closest('a[href]')); }
+    nav.addEventListener('pointerover', onIntent);
+    nav.addEventListener('focusin', onIntent);
+  }
 
   function isOpen() { return nav.classList.contains('open'); }
 
@@ -23,6 +53,7 @@
       burger = document.getElementById('burger');
       menu = document.getElementById('navmenu');
       if (!nav || !burger || !menu) return;
+      warmNavigation();
 
       burger.addEventListener('click', function (e) {
         e.stopPropagation();
