@@ -86,27 +86,32 @@
       F().alert(alertEl, 'success', 'Your password has been reset. Sign in with your new password.');
     }
     var submitting = false;
+    var navbar = $('navlayer');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (submitting) return;
       F().alert(alertEl, 'error', '');
       if (v.check().length) return;
       submitting = true;
+      if (navbar) navbar.style.visibility = 'hidden';
       var restore = F().busy(form.querySelector('[type="submit"]'), 'Signing in…');
+      function reset() {
+        submitting = false;
+        if (navbar) navbar.style.visibility = '';
+        restore();
+      }
       Eventora.auth.signIn(form.elements.email.value, form.elements.password.value, form.elements.remember.checked)
         .then(function (res) {
-          submitting = false;
           if (!res.ok) {
-            restore();
+            reset();
             F().alert(alertEl, 'error', res.error);
             form.elements.password.value = '';
             form.elements.password.focus();
             return;
           }
-          F().alert(alertEl, 'success', 'Welcome back, ' + res.user.name.split(' ')[0] + '. Taking you on…');
-          setTimeout(function () { location.href = next; }, Eventora.motion && Eventora.motion.reduced() ? 0 : 600);
+          location.replace(next);
         }).catch(function () {
-          submitting = false; restore();
+          reset();
           F().alert(alertEl, 'error', 'Something went wrong while signing in. Please try again.');
         });
     });
