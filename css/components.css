@@ -198,10 +198,16 @@
 .acct:hover { filter: brightness(1.15); }
 .acct:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 
-/* Extra link slots widen the pill symmetrically. Their reserved width in
-   js/layout.js stays constant across font loads and account page navigation. */
+/* Reserve the full desktop frame at first paint for every account role. */
 @media (min-width: 1081px) {
-  .nav { left: calc(247px - var(--nav-extra, 0px) / 2); width: calc(678px + var(--nav-extra, 0px)); }
-  .acct { left: calc(486px + var(--nav-extra, 0px)); }
-  .nav .btn { left: calc(530.7px + var(--nav-extra, 0px)); }
+  .nav { left: 192px; width: 788px; }
+  .links { width: 427px; justify-content: space-between; gap: 0; }
+  .acct { left: 596px; }
+  .nav .btn { left: 640.7px; }
+
+  @supports (transform: scale(calc(100vw / 1172px))) {
+    .navlayer {
+      transform: translateX(-50%) scale(min(calc(100vw / 1172px), calc(100vh / 560px)));
+    }
+  }
 }
