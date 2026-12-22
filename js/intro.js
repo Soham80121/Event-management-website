@@ -53,16 +53,6 @@
 
       var q = function (s) { return document.querySelector(s); };
 
-      // the frame settles
-      play(q('.nav'),  { opacity: 0, translate: Y(-9) }, 620, 60, EXPO);
-      play(q('.mark'), { opacity: 0, translate: Y(6) }, 520, 150, SOFT);
-      play(q('.wm'),   { opacity: 0, translate: Y(6) }, 520, 185, SOFT);
-      document.querySelectorAll('.links a').forEach(function (a, i) {
-        play(a, { opacity: 0, translate: Y(6) }, 460, 215 + i * 45, SOFT);
-      });
-      play(q('.burger'),   { opacity: 0, translate: Y(6) }, 460, 300, SOFT);
-      play(q('.nav .btn'), { opacity: 0, translate: Y(6) }, 500, 400, SOFT);
-
       // context, then the message
       play(q('.badge'), { opacity: 0, translate: Y(11), scale: .985 }, 560, 270, EXPO);
       play(q('#h1a'), { opacity: 0, translate: Y(15), clipPath: 'inset(100% 0 -30% 0)' }, 900, 380, EXPO);
