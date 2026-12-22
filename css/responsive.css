@@ -85,6 +85,14 @@
   .navmenu, .burger span { transition: none; }
   .navmenu { transform: none; }
 
+  /* Touch browsers can retain :hover after tapping a navigation link. */
+  #nav a { -webkit-tap-highlight-color: transparent; transition: none; }
+  #nav .links a:hover,
+  #nav .links a[aria-current],
+  #nav .acct:hover { background: transparent; opacity: 1; }
+  #nav .acct:hover,
+  #nav .btn:hover { filter: none; }
+
   :root { --phone-nav-h: 58px; --phone-nav-top: clamp(10px, 1.5vh, 15px); }
 
   .canvas {
