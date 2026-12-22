@@ -202,6 +202,8 @@
 @media (min-width: 1081px) {
   .nav { left: 192px; width: 788px; }
   .links { width: 427px; justify-content: space-between; gap: 0; }
+  .links:has(#navHostLink) { gap: 9px; }
+  .links:has(#navHostLink) a { font-size: 10.75px; }
   .acct { left: 596px; }
   .nav .btn { left: 640.7px; }
 
