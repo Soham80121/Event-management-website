@@ -207,9 +207,19 @@
   .acct { left: 596px; }
   .nav .btn { left: 640.7px; }
 
-  @supports (transform: scale(calc(100vw / 1172px))) {
-    .navlayer {
-      transform: translateX(-50%) scale(min(calc(100vw / 1172px), calc(100vh / 560px)));
-    }
-  }
+}
+
+/* The frame has one size per breakpoint. Dashboard content, web fonts,
+   and viewport height do not participate in navbar sizing. */
+@media (min-width: 701px) and (max-width: 1080px) {
+  .navlayer { transform: translateX(-50%) scale(.9); }
+}
+@media (min-width: 1081px) {
+  .navlayer { transform: translateX(-50%) scale(1.28); }
+}
+@media (min-width: 1440px) {
+  .navlayer { transform: translateX(-50%) scale(1.5); }
+}
+@media (min-width: 1680px) {
+  .navlayer { transform: translateX(-50%) scale(1.62); }
 }
