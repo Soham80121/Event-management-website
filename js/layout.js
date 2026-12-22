@@ -30,7 +30,9 @@
   var MOCK_TOP = 558;            // browser mock top (showcase.css .browser)
   var RING_GAP_ABOVE = 28;       // tall tablets: max empty gap kept between CTA and ring (design px)
   var LINK_CAP = 7.9;       // shared cap height of the nav links
-  var LINK_ROW_W = 317;     // the whole link row is squeezed to this width
+  var LINK_ROW_W = 317;     // width of the five primary links in design pixels
+  var SEARCH_LINK_W = 38;
+  var HOST_LINK_W = 72;
 
   var state = { k: 1, mode: 'desktop', tboost: 1 };
   var els = {};
@@ -235,33 +237,21 @@
     if (els.navBtn) F.centreLabel(els.navBtn, $('ctaLabel'), TYPE.ctaLabel.tc * T, k);
     if (els.heroBtn) F.centreLabel(els.heroBtn, $('vpLabel'), TYPE.vpLabel.tc * T, k);
 
-    // Nav links: one shared size, then squeeze the whole row. The five
-    // reference links (Home … Contact) always fill LINK_ROW_W; extra links
-    // ("Search" [data-nav-extra], the admin's "Host an Event") keep that same
-    // scale and widen the pill symmetrically by their own width (--nav-extra,
-    // see components.css), so the reference design never gets condensed.
+    // Reserve the same pill width before and after web fonts load.
+    // Only the text fitting is recalculated when font metrics change.
     els.links.style.transform = '';
     var links = Array.prototype.slice.call(els.links.children);
-    var extras = links.filter(function (a) { return a.id === 'navHostLink' || a.hasAttribute('data-nav-extra'); });
     var navExtra = 0;
-    if (state.mode === 'tablet') {
-      links.forEach(function (a) { a.style.fontSize = ''; });
-    } else {
-      links.forEach(function (a) { a.style.fontSize = ''; });
+    links.forEach(function (a) { a.style.fontSize = ''; });
+    if (state.mode !== 'tablet' && links.length) {
+      navExtra = links.reduce(function (width, link) {
+        if (link.id === 'navHostLink') return width + HOST_LINK_W;
+        return width + (link.hasAttribute('data-nav-extra') ? SEARCH_LINK_W : 0);
+      }, 0);
       var fs = LINK_CAP / F.capRatio(links[0]);
       links.forEach(function (a) { a.style.fontSize = fs + 'px'; });
       var rowW = F.inkWidth(els.links, k);
-      var baseW = rowW;
-      if (extras.length) {
-        extras.forEach(function (a) { a.style.display = 'none'; });
-        baseW = F.inkWidth(els.links, k);
-        extras.forEach(function (a) { a.style.display = ''; });
-      }
-      if (baseW > 0) {
-        var sx = LINK_ROW_W / baseW;
-        els.links.style.transform = 'scaleX(' + sx + ')';
-        navExtra = (rowW - baseW) * sx;
-      }
+      if (rowW > 0) els.links.style.transform = 'scaleX(' + ((LINK_ROW_W + navExtra) / rowW) + ')';
     }
     setNavExtra(navExtra);
 
