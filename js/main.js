@@ -63,8 +63,15 @@
     return;
   }
 
+  // The phone homepage can show the built-in catalogue while requests finish.
+  // Section links still wait for their final content height before scrolling.
+  var phoneHome = Eventora.sections && Eventora.viewport.mode() === 'phone' &&
+    (!location.hash || location.hash === '#top');
+  if (phoneHome) once();
+
   var jobs = [];
   if (Eventora.hosting && Eventora.hosting.loadPublic) jobs.push(Eventora.hosting.loadPublic(2500));
   if (Eventora.registrations && Eventora.registrations.sync) jobs.push(Eventora.registrations.sync());
+  if (phoneHome) return;
   Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 3000); })]).then(once, once);
 })(window.Eventora);
