@@ -34,6 +34,7 @@
     opacity: 0; visibility: hidden; transform: translateY(-8px);
     max-height: calc(100vh - 86px);
     max-height: calc(100dvh - 86px);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -57,7 +58,7 @@
     font-size: 15px; padding: 11px 14px; border-radius: var(--radius-sm);
     color: var(--c-ink-90); transition: background var(--dur-fast), color var(--dur-fast);
   }
-  .nav .btn { position: relative; width: 100%; height: 46px; margin-top: 10px; font-size: 15px; }
+  .nav .btn { position: relative; inset: auto; width: 100%; height: 46px; margin-top: 10px; font-size: 15px; }
   .nav .btn span { margin-top: 3px; }
 }
 @media (hover: hover) and (max-width: 1080px) {
