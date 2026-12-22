@@ -28,8 +28,18 @@
   <script src="js/nav.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/account-nav.js"></script>
+  <style>
+    .signin-initializing body { visibility: hidden; }
+  </style>
+  <script>
+    document.documentElement.classList.add('signin-initializing');
+    // Recover if a resource stalls before the page can initialize.
+    setTimeout(function () {
+      document.documentElement.classList.remove('signin-initializing');
+    }, 3000);
+  </script>
 </head>
-<body>
+<body data-account-page>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Shared page background: ONE fixed layer behind every section (base
@@ -88,11 +98,6 @@
       </div>
     </nav>
   </header>
-  <script>
-    Eventora.nav.init();
-    Eventora.accountNav.init();
-    Eventora.layout.init();
-  </script>
 
   <div class="page-shell">
   <main id="main" tabindex="-1" class="auth-wrap">
@@ -156,5 +161,8 @@
   <script src="js/forms.js"></script>
   <script src="js/auth-pages.js"></script>
   <script src="js/main.js"></script>
+  <script>
+    document.documentElement.classList.remove('signin-initializing');
+  </script>
 </body>
 </html>
